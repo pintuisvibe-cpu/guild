@@ -71,10 +71,10 @@ KEYSTREAM = bytes([
 ])
 
 DEFAULT_BIO_LIST = [
-    "[b][c][ff0033]REX 么 REX ⚡ [ffffff]OB55 PRO",
-    "[b][c][00ffcc]REX ★ REX SQUAD [ffffff]VIP",
-    "[b][c][ffcc00]么 REX ツ REX [ffffff]LEGEND",
-    "[b][c][ff3366]REX 乂 REX ❖ [ffffff]BD/IND",
+    "[b][c][ff0033]CDX 么 CDX ⚡ [ffffff]OB55 PRO",
+    "[b][c][00ffcc]CDX ★ CDX SQUAD [ffffff]VIP",
+    "[b][c][ffcc00]么 CDX ツ CDX [ffffff]LEGEND",
+    "[b][c][ff3366]CDX 乂 CDX ❖ [ffffff]BD/IND",
 ]
 
 # Internal compressed protobuf & routing tables
@@ -114,13 +114,13 @@ _SUP_MAP = {
 SUPER_ALL = "⁰¹²³⁴⁵⁶⁷⁸⁹"
 RARE_FRAMES = [("么", "ツ"), ("乂", "乂"), ("乡", "乡"), ("★", "★"), ("✦", "✦")]
 
-REX_ART = [
-    "██████╗ ███████╗██╗  ██╗",
-    "██╔══██╗██╔════╝╚██╗██╔╝",
-    "██████╔╝█████╗   ╚███╔╝ ",
-    "██╔══██╗██╔══╝   ██╔██╗ ",
-    "██║  ██║███████╗██╔╝╚██╗",
-    "╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝",
+CDX_ART = [
+    " ██████╗██████╗ ██╗  ██╗",
+    "██╔════╝██╔══██╗╚██╗██╔╝",
+    "██║     ██║  ██║ ╚███╔╝ ",
+    "██║     ██║  ██║ ██╔██╗ ",
+    "╚██████╗██████╔╝██╔╝ ██╗",
+    " ╚═════╝╚═════╝ ╚═╝  ╚═╝",
 ]
 
 
@@ -267,12 +267,12 @@ def print_banner():
 
     print()
     print(_center("__TOP__"))
-    top_pill = f"{C.BG_CYN} REX {C.R}  {C.BYEL}★ REX GEN + ACTIVE ★{C.R}  {C.BG_GRN} REX {C.R}"
+    top_pill = f"{C.BG_CYN} CDX {C.R}  {C.BYEL}★ CDX GEN + ACTIVE ★{C.R}  {C.BG_GRN} CDX {C.R}"
     print(_center(top_pill))
     print(_center("__MID__"))
     if w >= 46:
         grad = (C.BCYN, C.BLU, C.MINT, C.BGRN, C.BYEL, C.ORG)
-        for i, ln in enumerate(REX_ART):
+        for i, ln in enumerate(CDX_ART):
             print(_center(f"{grad[i]}{ln}{C.R}"))
     sub = f"{C.ORG}◆{C.R} {C.BWHT}Multi-Proxy Race{C.R} {C.D}·{C.R} {C.MINT}Auto Bio{C.R} {C.D}·{C.R} {C.BYEL}Auto 4 IDs{C.R} {C.ORG}◆{C.R}"
     print(_center(sub))
@@ -308,7 +308,7 @@ def print_account_card(idx, total, acc: dict, dt: float, is_rare: bool):
         f"{C.D}Server:{C.R} {C.BCYN}{acc['server']}{C.R} {C.D}│{C.R} {st_pill} {C.D}│{C.R} {bio_badge} {C.D}│ {route_tag} · {dt:.2f}s{C.R}",
     ]
 
-    box_str = _draw_box(title="REX FF ACCOUNT", rows=rows, border_color=b_col, badge=badge)
+    box_str = _draw_box(title="CDX FF ACCOUNT", rows=rows, border_color=b_col, badge=badge)
     with _PRINT_LOCK:
         print(f"\n{box_str}", flush=True)
 
@@ -626,10 +626,10 @@ def _encode_f14(s: str) -> bytes:
     return bytes(ord(c) ^ KEYSTREAM[i % 32] for i, c in enumerate(s))
 
 
-def _make_name(custom_prefix: str = "REX") -> str:
+def _make_name(custom_prefix: str = "CDX") -> str:
     allowed = set(string.ascii_letters + string.digits + "_-" + SUPER_ALL)
     clean = "".join(ch for ch in str(custom_prefix or "").strip() if ch in allowed)
-    stem = clean[:6].upper() if clean else "REX"
+    stem = clean[:6].upper() if clean else "CDX"
     d = "".join(random.choice(string.digits) for _ in range(6))
     sup = "".join(_SUP_MAP[c] for c in d[:4])
     if random.random() < 0.35:
@@ -640,7 +640,7 @@ def _make_name(custom_prefix: str = "REX") -> str:
 
 def _gen_password() -> str:
     s = "".join(random.choice(string.ascii_letters + string.digits) for _ in range(8))
-    return f"REX_GLORY_{s}"
+    return f"CDX_GLORY_{s}"
 
 
 def _random_ua(region="BD", appv=APP_VERSION):
@@ -698,9 +698,9 @@ def _build_major_login(open_id, access_token, region="BD", client_ver=None):
     ts = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     rand_ip = _random_ip(reg)
     rand_ad_id = f"Google|{uuid.uuid4()}"
-    REX_CORE = {}
+    CDX_CORE = {}
     if reg in ("IND", "IN"):
-        REX_CORE.update({
+        CDX_CORE.update({
             3: ts, 4: "free fire", 5: 1, 7: client_ver or "1.134.14",
             8: "Android OS 14 / API-34 (UP1A.231005.007/E156BXXS6AYD4)",
             9: "Handheld", 10: "airtel", 11: "CarrierDataNetwork",
@@ -723,7 +723,7 @@ def _build_major_login(open_id, access_token, region="BD", client_ver=None):
             107: "1.6168622e0868ddbd",
         })
     else:
-        REX_CORE.update({
+        CDX_CORE.update({
             3: ts, 4: "free fire", 5: 1, 7: client_ver or "1.132.21",
             8: "Android OS 15 / API-35 (HONORLGN-L42/9.0.0.226C636E10R2P2)",
             9: "Handheld", 10: "airtel", 11: "CarrierDataNetwork",
@@ -746,7 +746,7 @@ def _build_major_login(open_id, access_token, region="BD", client_ver=None):
             106: "https://dl-bs.ggpolarbear.com/live/ABHotUpdates/|https://core-bs.ggpolarbear.com/live/ABHotUpdates/|ac2c27398b1d5d95a4b6b6e04fa94066",
             107: "1.7808b26c4b1c200c",
         })
-    p = _build_proto(REX_CORE)
+    p = _build_proto(CDX_CORE)
     return _encrypt_aes(p), rand_ip
 
 
@@ -910,7 +910,7 @@ def _race_oauth_with_proxies(api_base: str, reg: str, appv: str):
 
 
 # ==================== HYPER-SPEED ACCOUNT PIPELINE ====================
-def create_one_fast(region="BD", custom_prefix="REX", custom_bio="", vc=None):
+def create_one_fast(region="BD", custom_prefix="CDX", custom_bio="", vc=None):
     reg = str(region or "BD").upper()
     lang_reg = LANG_MAP.get(reg, "bn")
     aliases = ALIASES.get(reg, [reg])
@@ -1112,7 +1112,7 @@ def main():
     # Fixed Default Configurations (Auto-run without prompts)
     region = "BD"
     reg_low = region.lower()
-    custom_name = "REX"
+    custom_name = "CDX"
     custom_bio = ""
     count = 4
 
@@ -1120,7 +1120,7 @@ def main():
     vc = _check_version(region)
     pool_sz = len(_FAST_PROXIES) + len(_ELITE_PROXIES)
 
-    bio_preview = "Auto Stylish REX Bio"
+    bio_preview = "Auto Stylish CDX Bio"
     ready_box = _draw_box(
         title="HYPER MULTI-PROXY ENGINE",
         rows=[
@@ -1129,7 +1129,7 @@ def main():
             f"{C.MAG}▸ Auto Bio:{C.R} {C.WHT}{bio_preview}{C.R}",
         ],
         border_color=C.BGRN,
-        badge="REX",
+        badge="CDX",
     )
     print(f"{ready_box}", flush=True)
 
