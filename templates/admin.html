@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#080604">
-<title>REX SHADMAN — Master Admin Panel</title>
-<link rel="icon" href="https://i.postimg.cc/KzJq5JMr/channels4-profile.jpg">
+<title>CODEXANTA — Master Admin Panel</title>
+<link rel="icon" href="https://codexanta.cyou/bg.png">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@700;800&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 <style>
@@ -13,7 +13,7 @@
   --bg:#080604;--card:#140e07;--line:#5b3e1c;--line2:#8a5b20;
   --gold:#f8c64e;--gold2:#ffe7a2;--amber:#d88a20;--green:#34d399;--red:#ff5a5f;--cyan:#4bd8d0;
   --text:#fff4dc;--dim:#d6c5a6;--muted:#9f8966;
-  --logo-url:url('https://i.postimg.cc/KzJq5JMr/channels4-profile.jpg');
+  --logo-url:url('https://codexanta.cyou/bg.png');
 }
 *{box-sizing:border-box;margin:0;padding:0;font-family:Inter,sans-serif}
 html{scroll-behavior:smooth}
@@ -22,7 +22,7 @@ html{scroll-behavior:smooth}
 @media (pointer:fine){
   body,a,button,.btn,.card,.stat-box,.row,.copy{cursor:none}
   input,textarea,select{cursor:text}
-  #rex-cursor{
+  #cdx-cursor{
     position:fixed;left:0;top:0;width:24px;height:24px;border-radius:50%;
     background:var(--logo-url) center/cover no-repeat;
     border:1.5px solid var(--gold);
@@ -32,18 +32,18 @@ html{scroll-behavior:smooth}
     transition:width .16s ease,height .16s ease,border-color .16s ease,box-shadow .16s ease,opacity .2s ease;
     will-change:transform;
   }
-  #rex-cursor.visible{opacity:1}
-  #rex-cursor.hovering{
+  #cdx-cursor.visible{opacity:1}
+  #cdx-cursor.hovering{
     width:32px;height:32px;border-color:var(--gold2);
     box-shadow:0 0 16px rgba(255,231,162,.9),0 0 28px rgba(75,216,208,.45);
   }
-  #rex-cursor.clicking{
+  #cdx-cursor.clicking{
     width:20px;height:20px;border-color:var(--cyan);
     box-shadow:0 0 18px rgba(75,216,208,.95);
   }
 }
 @media (pointer:coarse){
-  #rex-cursor{display:none}
+  #cdx-cursor{display:none}
 }
 
 html,body{
@@ -161,7 +161,7 @@ html,body{
 
 @media(max-width:760px){.grid,.field-row{grid-template-columns:1fr}.stat-strip{grid-template-columns:1fr 1fr}}
 
-/* REX mobile viewport + natural page scrolling */
+/* CDX mobile viewport + natural page scrolling */
 html{
   min-height:100%;
   width:100%;
@@ -211,7 +211,7 @@ button,a{touch-action:manipulation}
   .row{align-items:flex-start}
 }
 
-/* REX ADMIN: force natural document scrolling on mobile browsers/webviews */
+/* CDX ADMIN: force natural document scrolling on mobile browsers/webviews */
 html, body {
   height: auto !important;
   min-height: 100% !important;
@@ -260,13 +260,13 @@ body { position: relative !important; }
 </style>
 </head>
 <body>
-<div id="rex-cursor" aria-hidden="true"></div>
+<div id="cdx-cursor" aria-hidden="true"></div>
 
 <div id="login-screen">
     <div class="login-card">
         <div class="lg-head">
-            <div class="lg-ic"><img src="https://i.postimg.cc/KzJq5JMr/channels4-profile.jpg" alt="REX SHADMAN"></div>
-            <div><div class="lg-title">REX ADMIN</div><div class="lg-sub">Master Control Access</div></div>
+            <div class="lg-ic"><img src="https://codexanta.cyou/bg.png" alt="CODEXANTA"></div>
+            <div><div class="lg-title">CDX ADMIN</div><div class="lg-sub">Master Control Access</div></div>
         </div>
         <form onsubmit="submitPw(event)">
             <div class="lg-field"><i class="fa-solid fa-lock"></i>
@@ -283,15 +283,15 @@ body { position: relative !important; }
 <div class="shell">
     <div class="topbar">
         <div class="tb-left">
-            <div class="tb-ic"><img src="https://i.postimg.cc/KzJq5JMr/channels4-profile.jpg" alt="REX SHADMAN"></div>
-            <div><div class="tb-name">REX SHADMAN ADMIN</div><div class="tb-sub">Master Royal Control Room</div></div>
+            <div class="tb-ic"><img src="https://codexanta.cyou/bg.png" alt="CODEXANTA"></div>
+            <div><div class="tb-name">CODEXANTA ADMIN</div><div class="tb-sub">Master Royal Control Room</div></div>
         </div>
         <button class="btn btn-danger" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> Exit</button>
     </div>
 
     <div class="admin-intro">
         <div>
-            <div class="intro-kicker">REX SHADMAN • ADMINISTRATION</div>
+            <div class="intro-kicker">CODEXANTA • ADMINISTRATION</div>
             <div class="intro-title">Royal Control Room</div>
         </div>
         <div class="admin-tools">
@@ -335,7 +335,7 @@ body { position: relative !important; }
             <div class="card-head"><div class="card-ic"><i class="fa-solid fa-ticket"></i></div><div class="card-title">Generate Coupon</div></div>
             <div class="card-body">
                 <div class="info"><i class="fa-solid fa-circle-info"></i><div>Set custom code (optional), credit reward, and how many users can use it.</div></div>
-                <div class="field"><label>Custom Coupon Code (Optional)</label><input id="cp-code" type="text" placeholder="e.g. REX12FREE (leave blank for auto)"></div>
+                <div class="field"><label>Custom Coupon Code (Optional)</label><input id="cp-code" type="text" placeholder="e.g. CDX12FREE (leave blank for auto)"></div>
                 <div class="field-row">
                     <div class="field"><label>Credits Amount</label><input id="cp-credits" type="number" min="1" max="10000" value="12"></div>
                     <div class="field"><label>Max Users Limit</label><input id="cp-max-uses" type="number" min="1" max="100000" value="10"></div>
@@ -367,7 +367,7 @@ body { position: relative !important; }
             <div class="card-body">
                 <div class="field-row">
                     <div class="field"><label>Auto-Create Count</label><input id="bm-gen-count" type="number" min="1" max="10" value="4"></div>
-                    <div class="field"><label>Name Prefix</label><input id="bm-gen-prefix" type="text" value="REX" maxlength="8"></div>
+                    <div class="field"><label>Name Prefix</label><input id="bm-gen-prefix" type="text" value="CDX" maxlength="8"></div>
                 </div>
                 <button class="btn btn-gold" style="width:100%;justify-content:center;margin-bottom:14px" onclick="generateNewBots()"><i class="fa-solid fa-bolt"></i> Auto-Create New Bots (No Guild)</button>
                 <hr style="border:0;border-top:1px solid #493316;margin:12px 0">
@@ -448,7 +448,7 @@ body { position: relative !important; }
 <script>
 /* Mini Logo Cursor Controller */
 (() => {
-  const cur = document.getElementById("rex-cursor");
+  const cur = document.getElementById("cdx-cursor");
   if (!cur || !window.matchMedia("(pointer:fine)").matches) return;
   let tx = 0, ty = 0, cx = 0, cy = 0, active = false;
 
@@ -577,7 +577,7 @@ async function removeAdminBot(uid, authUid){
 
 async function generateNewBots(){
     const count = parseInt(document.getElementById("bm-gen-count").value, 10) || 4;
-    const prefix = document.getElementById("bm-gen-prefix").value.trim() || "REX";
+    const prefix = document.getElementById("bm-gen-prefix").value.trim() || "CDX";
     const region = document.getElementById("bm-region").value.trim().toUpperCase() || "BD";
     const msg = document.getElementById("bm-msg");
     msg.className = "msg";
