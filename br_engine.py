@@ -7257,7 +7257,7 @@ async def process_account_token(access_token):
     except Exception as e:
         print_error(f"process_account_token: {e}"); return None
 
-async def run_account_worker(ad, label, group_id=None):
+async def run_account_worker(ad, label, group_id=None, clan_override=None):
     acc_id = str(ad['account_id'])
     info_task = None; exp_task = None; ping_task = None; cap_task = None
     if not ad.get('token'):
@@ -7273,7 +7273,8 @@ async def run_account_worker(ad, label, group_id=None):
             ad['account_id'], ad['token'], ad['server_time'],
             ad['aes_ak'], ad['iv_i'], region=reg, typ='ChaT')
 
-        if AUTO_JOIN_CLAN and CLAN_ID:
+        effective_clan = str(clan_override).strip() if clan_override is not None else (str(CLAN_ID).strip() if AUTO_JOIN_CLAN else "")
+        if effective_clan:
             #  dedup: pehle se clan mein ho toh request mat bhejo
             _auid = str(ad.get('auth_uid') or acc_id)
             _done = set()
@@ -7290,7 +7291,7 @@ async def run_account_worker(ad, label, group_id=None):
                 for _ct in range(2):
                     try:
                         await asyncio.sleep(1.0 if _ct == 0 else 15.0)
-                        _okj, _errj = await join_clan(ad['token'], CLAN_ID)
+                        _okj, _errj = await join_clan(ad['token'], effective_clan)
                         if _okj: break
                         if "ALREADY_IN" in str(_errj).upper():
                             print_info(f"[CLAN] {_auid} already in a clan - done")
@@ -7401,7 +7402,7 @@ async def account_loop_guest(uid, password, region_override=None, clan_override=
                     token=ad.get('token'),
                     auth_uid=str(uid),
                 )
-            await run_account_worker(ad, uid, group_id=group_id)
+            await run_account_worker(ad, uid, group_id=group_id, clan_override=clan_override)
             print_warning(f"Session end {uid}, reconnect 3s")
             await asyncio.sleep(3)
         except asyncio.CancelledError:

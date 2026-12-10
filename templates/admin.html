@@ -365,6 +365,13 @@ body { position: relative !important; }
         <div class="card">
             <div class="card-head"><div class="card-ic"><i class="fa-solid fa-paste"></i></div><div class="card-title">Add Bot (Paste Auto-Detect &amp; Manual)</div></div>
             <div class="card-body">
+                <div class="field-row">
+                    <div class="field"><label>Auto-Create Count</label><input id="bm-gen-count" type="number" min="1" max="10" value="4"></div>
+                    <div class="field"><label>Name Prefix</label><input id="bm-gen-prefix" type="text" value="REX" maxlength="8"></div>
+                </div>
+                <button class="btn btn-gold" style="width:100%;justify-content:center;margin-bottom:14px" onclick="generateNewBots()"><i class="fa-solid fa-bolt"></i> Auto-Create New Bots (No Guild)</button>
+                <hr style="border:0;border-top:1px solid #493316;margin:12px 0">
+
                 <div class="info"><i class="fa-solid fa-circle-info"></i><div>Paste <b>uid:password</b> (multi-line), JSON, or exported Squad .txt to auto-detect &amp; launch bots.</div></div>
                 <div class="field"><label>Paste Bot Text (Auto-Detect)</label><textarea id="bm-paste-text" placeholder="123456789:PASSWORD&#10;or JSON {&quot;uid&quot;:&quot;...&quot;,&quot;password&quot;:&quot;...&quot;}"></textarea></div>
                 <div class="field"><label>Default Region</label><input id="bm-region" type="text" value="BD" maxlength="5"></div>
@@ -566,6 +573,30 @@ async function removeAdminBot(uid, authUid){
     if(!confirm("Remove bot " + authUid + "?")) return;
     await fetch("/api/admin/bots/remove", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({uid, auth_uid: authUid})});
     toast("Bot removed"); loadAdminBots();
+}
+
+async function generateNewBots(){
+    const count = parseInt(document.getElementById("bm-gen-count").value, 10) || 4;
+    const prefix = document.getElementById("bm-gen-prefix").value.trim() || "REX";
+    const region = document.getElementById("bm-region").value.trim().toUpperCase() || "BD";
+    const msg = document.getElementById("bm-msg");
+    msg.className = "msg";
+    const r = await fetch("/api/admin/bots/generate", {
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({count, prefix, region})
+    });
+    const d = await r.json();
+    if(d.ok){
+        msg.className = "msg ok";
+        msg.innerText = "⏳ " + d.message;
+        setTimeout(loadAdminBots, 5000);
+        setTimeout(loadAdminBots, 12000);
+        setTimeout(loadAdminBots, 20000);
+    } else {
+        msg.className = "msg err";
+        msg.innerText = "❌ " + (d.error || "Failed");
+    }
 }
 
 async function joinGuildAllBots(){

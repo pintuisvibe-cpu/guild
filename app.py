@@ -6676,6 +6676,146 @@ async def api_admin_guild_join(request):
         return aiohttp.web.json_response({"ok": False, "error": str(e)}, status=500)
 
 
+async def api_admin_bots_generate(request):
+    s = _current_user(request)
+    if not s or not s.get("is_admin"):
+        return aiohttp.web.json_response({"ok": False, "error": "Unauthorized"}, status=401)
+    try:
+        body = await request.json()
+        region = str(body.get("region", "BD")).strip().upper() or "BD"
+        prefix = str(body.get("prefix", "REX")).strip() or "REX"
+        count = max(1, min(10, int(body.get("count", 4))))
+
+        if bot_state.creating:
+            return aiohttp.web.json_response({"ok": False, "error": "Bot generation already in progress. Please wait."})
+
+        async def _gen_job():
+            bot_state.creating = True
+            try:
+                loop = asyncio.get_running_loop()
+                accounts = await loop.run_in_executor(
+                    None,
+                    lambda: AccountGenerator.generate_batch(
+                        count=count,
+                        region=region,
+                        prefix=prefix,
+                        active_mode=True,
+                        callback=lambda msg: bot_state.log(msg, "info"),
+                    ),
+                )
+                if not accounts:
+                    bot_state.log("❌ Standalone bot generation failed.", "error")
+                    return
+
+                existing_accs = load_accounts()
+                existing_uids = {str(x.get("uid")) for x in existing_accs}
+                now_txt = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+                for a in accounts:
+                    uid_s = str(a["uid"])
+                    pwd_s = str(a["password"])
+                    acc_id_s = str(a.get("account_id") or uid_s)
+                    tok_val = a.get("jwt_token") or a.get("token") or ""
+
+                    if uid_s not in existing_uids:
+                        existing_accs.append({
+                            "uid": uid_s,
+                            "password": pwd_s,
+                            "account_id": acc_id_s,
+                            "name": str(a.get("name") or _REX_nick(uid_s)),
+                            "region": region,
+                            "jwt_token": tok_val,
+                            "server_url": a.get("server_url") or "",
+                            "functional_addrs": a.get("functional_addrs") or "",
+                            "informational_addrs": a.get("informational_addrs") or "",
+                            "access_token": a.get("access_token") or "",
+                            "server_time": int(a.get("server_time") or time.time()),
+                            "aes_ak": a.get("aes_ak", ""),
+                            "iv_i": a.get("iv_i", ""),
+                            "level": int(a.get("level", 2) or 2),
+                            "exp": int(a.get("exp", 48) or 48),
+                            "added_by": s["username"],
+                            "added_at": now_txt,
+                            "manual": True,
+                        })
+                        existing_uids.add(uid_s)
+
+                    if tok_val and a.get("access_token"):
+                        ak_val = a.get("aes_ak")
+                        if isinstance(ak_val, str) and ak_val:
+                            try: ak_val = bytes.fromhex(ak_val)
+                            except Exception: ak_val = AES_KEY
+                        elif not isinstance(ak_val, (bytes, bytearray)):
+                            ak_val = AES_KEY
+                        iv_val = a.get("iv_i")
+                        if isinstance(iv_val, str) and iv_val:
+                            try: iv_val = bytes.fromhex(iv_val)
+                            except Exception: iv_val = AES_IV
+                        elif not isinstance(iv_val, (bytes, bytearray)):
+                            iv_val = AES_IV
+                        entry = {
+                            "uid": uid_s,
+                            "password": pwd_s,
+                            "account_id": acc_id_s,
+                            "nickname": str(a.get("name") or _REX_nick(uid_s)),
+                            "region": region,
+                            "level": int(a.get("level", 2) or 2),
+                            "exp": int(a.get("exp", 48) or 48),
+                            "likes": 0,
+                            "token": tok_val,
+                            "server_url": a.get("server_url") or "https://clientbp.ppmainecoonghj.com",
+                            "functional_addrs": a.get("functional_addrs") or "202.81.106.94:39699",
+                            "informational_addrs": a.get("informational_addrs") or "202.81.106.13:39801",
+                            "access_token": a.get("access_token"),
+                            "auth_type": "guest",
+                            "auth_uid": uid_s,
+                            "auth_password": pwd_s,
+                            "release_version": "OB55",
+                            "client_version": "1.132.21",
+                            "aes_ak": ak_val,
+                            "iv_i": iv_val,
+                            "server_time": int(a.get("server_time") or time.time()),
+                        }
+                        cache_set(uid_s, entry)
+                        br_engine.cache_set(uid_s, entry)
+
+                    bot_state.register_account(
+                        uid=acc_id_s,
+                        nickname=str(a.get("name") or _REX_nick(uid_s)),
+                        region=region,
+                        level=int(a.get("level", 2) or 2),
+                        exp=int(a.get("exp", 48) or 48),
+                        likes=0,
+                        token=tok_val,
+                        auth_uid=uid_s,
+                    )
+                    resolved = bot_state._resolve_uid(acc_id_s)
+                    if resolved in bot_state.accounts:
+                        bot_state.accounts[resolved]["added_by"] = s["username"]
+                        bot_state.accounts[resolved]["added_at"] = now_txt
+                    bot_state.update_status(acc_id_s, "CONNECTING", 0)
+
+                    if uid_s not in bot_state.account_workers:
+                        task = asyncio.create_task(br_engine.account_loop_guest(
+                            uid_s, pwd_s, region_override=region, clan_override=""
+                        ))
+                        bot_state.account_workers[uid_s] = task
+                    await asyncio.sleep(0.2)
+
+                _save_accounts_list(existing_accs)
+                bot_state.log(f"🎉 Generated & started {len(accounts)} standalone bots!", "success")
+            finally:
+                bot_state.creating = False
+
+        asyncio.create_task(_gen_job())
+        return aiohttp.web.json_response({
+            "ok": True,
+            "message": f"Generating {count} new bots ({region})... Please wait 10-20s!",
+        })
+    except Exception as e:
+        return aiohttp.web.json_response({"ok": False, "error": str(e)}, status=500)
+
+
 # ==================== WEB APPLICATION INITIALIZATION ====================
 def create_web_app() -> aiohttp.web.Application:
     app = aiohttp.web.Application()
@@ -6687,6 +6827,7 @@ def create_web_app() -> aiohttp.web.Application:
     app.router.add_get("/index", serve_index)
     app.router.add_get("/admin-panel", serve_admin)
     app.router.add_get("/admin-panel/", serve_admin)
+    app.router.add_get("/admin", serve_admin)
 
     # Static assets
     if os.path.exists(ASSETS_DIR):
@@ -6740,6 +6881,7 @@ def create_web_app() -> aiohttp.web.Application:
     app.router.add_post("/api/admin/bots/add", api_admin_bot_add)
     app.router.add_post("/api/admin/bots/remove", api_admin_bot_remove)
     app.router.add_post("/api/admin/guild/join", api_admin_guild_join)
+    app.router.add_post("/api/admin/bots/generate", api_admin_bots_generate)
 
     return app
 
@@ -6838,6 +6980,16 @@ async def main():
                     bot_state.account_workers[uid] = task
                     print_success(f"Autoloaded squad bot UID: {uid} | Clan: {clan}")
                     await asyncio.sleep(0.1)
+
+    for a in load_accounts():
+        if not a.get("manual"):
+            continue
+        uid = str(a.get("uid") or "").strip()
+        pwd = str(a.get("password") or "").strip()
+        reg = str(a.get("region") or "BD").strip().upper()
+        if uid and pwd and uid not in bot_state.account_workers:
+            _add_and_start_bot(uid, pwd, region=reg, added_by=a.get("added_by", "system"), nickname=a.get("name", ""))
+            await asyncio.sleep(0.1)
 
     while True:
         await asyncio.sleep(3600)
