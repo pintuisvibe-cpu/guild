@@ -907,7 +907,7 @@ async function loadMe(){
     }
     me = d;
     document.getElementById("credits-value").innerText = d.credits;
-    document.getElementById("tb-avatar").innerText = (d.username || "R")[0].toUpperCase();
+    document.getElementById("tb-avatar").innerText = (d.username || "C")[0].toUpperCase();
     document.getElementById("acc-username").innerText = d.username;
     document.getElementById("acc-credits").innerText = d.credits;
     document.getElementById("avatar-uname").innerText = "@" + d.username;
@@ -1372,7 +1372,7 @@ function downloadSquadInfo(){
   const blob = new Blob([lines.join("\r\n")], {type:"text/plain;charset=utf-8"});
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = "CDX-SHADMAN-Squad-" + currentSquadExport.clanId + ".txt";
+  a.download = "CODEXANTA-Squad-" + currentSquadExport.clanId + ".txt";
   a.click();
 }
 function closeSquadModal(){ document.getElementById("squad-modal").classList.remove("active"); }
